@@ -86,6 +86,7 @@ section {
 section .task-column{
     background-color: var(--bg-task-col-color);
     flex-grow: 1;
+    width: 100%;
     padding: var(--padding-m); 
     display: flex;
     flex-direction: column;

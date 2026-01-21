@@ -1,16 +1,83 @@
+let tasksData = {}
+
 const todo = document.querySelector('#todo');
 const progress = document.querySelector('#progress');
 const done = document.querySelector('#done');
+const columns = [todo, progress, done];
 
 
 let dragElement = null
+
+function addTask(title,desc,column){
+    const div = document.createElement("div")
+
+    div.classList.add("task")
+    div.setAttribute("draggable", "true")
+
+    div.innerHTML = `
+    <h2>${title}</h2>
+     <p>${desc}</p>
+       <button><i class="ri-delete-bin-line"></i></button>
+    `
+
+    column.appendChild(div)
+
+    div.addEventListener("dragstart",(e)=>{
+        dragElement = div
+    })
+
+    const deleteButton = div.querySelector("button");
+    
+    deleteButton.addEventListener("click", () => {
+        div.remove();
+        updateTaskCount();
+    })
+
+    return div;
+}
+
+function updateTaskCount(){
+             columns.forEach(col => {
+        const tasks = col.querySelectorAll(".task")
+        const count = col.querySelector(".right")
+
+
+        tasksData[col.id] = Array.from (tasks).map( t => {
+          return  { 
+            title: t.querySelector("h2").innerText,
+        desc: t.querySelector("p").innerText}
+        })
+
+
+        localStorage.setItem("tasks", JSON.stringify(tasksData))
+
+        count.innerText = tasks.length;
+    })
+
+}
+columns.forEach(col => col.querySelectorAll(".task").forEach(task => task.remove()));
+
+
+if (localStorage.getItem("tasks")) {
+  const data = JSON.parse(localStorage.getItem("tasks"));
+
+  for (const col in data) {
+    const column = document.querySelector(`#${col}`);
+    data[col].forEach(task => {
+      addTask(task.title, task.desc, column);
+    });
+  }
+
+  updateTaskCount();
+}
+
 
 const tasks = document.querySelectorAll('.task');
 
 tasks.forEach(task => {
     task.addEventListener("dragstart", (e) => {
-     
-     dragElement = task;
+
+        dragElement = task;
     })
 
 })
@@ -29,27 +96,25 @@ function addDragEventsOnColumn(column) {
         column.classList.remove("hover-over")
     })
 
-     column.addEventListener("dragover", (e)=>{
+    column.addEventListener("dragover", (e) => {
         e.preventDefault();
-     })
+    })
 
     column.addEventListener("drop", (e) => {
         e.preventDefault();
 
-         console.log("dropped" , dragElement, column);
+       
 
-         column.appendChild(dragElement);
-         column.classList.remove("hover-over");
+        column.appendChild(dragElement);
+        column.classList.remove("hover-over");
 
-         [todo,progress,done].forEach(col => {
-            const tasks = col.querySelectorAll(".task")
-            const count = col.querySelector(".right")
 
-            count.innerText = tasks.length;
-         })
+  updateTaskCount();
+
+     
     })
 
-   
+
 }
 
 
@@ -63,42 +128,25 @@ const modal = document.querySelector(".modal")
 const modalBg = document.querySelector(".modal .bg")
 const addTaskButton = document.querySelector("#add-new-task")
 
-toggleModalButton.addEventListener("click",()=>{
+toggleModalButton.addEventListener("click", () => {
     modal.classList.toggle("active")
 
-modalBg.addEventListener("click",()=>{
-    modal.classList.remove("active")
-})
+    modalBg.addEventListener("click", () => {
+        modal.classList.remove("active")
+    })
 })
 
-addTaskButton.addEventListener("click",()=>{
+addTaskButton.addEventListener("click", () => {
     const taskTitle = document.querySelector("#task-title-input").value
     const taskDesc = document.querySelector("#task-desc-input").value
 
-    const div  = document.createElement("div")
+    
+addTask(taskTitle , taskDesc , todo);
 
-    div.classList.add("task")
-    div.setAttribute("draggable", "true")
+    updateTaskCount();
 
-div.addEventListener("dragstart", () => {
-  dragElement = div;
-});
+  
 
-    div.innerHTML= 
-    ` <h2 > ${taskTitle}</h2>
-    <p>${taskDesc}</p>
-    <button><i class="ri-delete-bin-line"></i></button>`
-
-        todo.appendChild(div)
-
-        const columns =  [todo,progress,done];
-       columns .forEach(col => {
-            const tasks = col.querySelectorAll(".task")
-            const count = col.querySelector(".right")
-
-            count.innerText = tasks.length;
-         })
-
-        modal.classList.remove("active")
+    modal.classList.remove("active")
 })
 
