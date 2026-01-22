@@ -148,5 +148,9 @@ addTask(taskTitle , taskDesc , todo);
   
 
     modal.classList.remove("active")
+
+document.querySelector("#task-title-input").value = " ";
+document.querySelector("#task-desc-input").value= " ";
+
 })
 
